@@ -765,4 +765,11 @@ document.addEventListener('keydown', e => {
   }
   renderListView();
   showView('list');
+
+  // editor.html?script=N opens that script directly (link from genera.html)
+  const linked = new URLSearchParams(location.search).get('script');
+  if (linked) {
+    history.replaceState(null, '', location.pathname);
+    await openScript(linked);
+  }
 })();

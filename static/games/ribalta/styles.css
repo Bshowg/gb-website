@@ -982,3 +982,38 @@ button {
 .following .nav-row,
 .following #start-improv-btn,
 .following #restart-btn { display: none !important; }
+
+/* ---------- Editor: AI generation ---------- */
+#generate-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
+#generate-fields:disabled { opacity: 0.5; }
+.generate-status {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--panel);
+  border-left: 3px solid var(--gold);
+  border-radius: 0.375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.generate-status.error { border-left-color: #f87171; }
+.generate-result { text-align: center; margin: 1.5rem 0; }
+.generate-result .editor-actions { justify-content: center; }
+
+/* Links that look like buttons */
+a.button {
+  display: inline-block;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  background: var(--gold);
+  color: var(--on-gold);
+  border-radius: 0.5rem;
+}
+a.button:hover { background: var(--gold-bright); }
+a.button.secondary { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+a.button.secondary:hover { background: var(--gold); color: var(--on-gold); }
+a.button.generate-link { display: block; padding: 0.8rem; font-size: 1rem; }
+#editor-list .editor-actions a.button { flex: 1 1 auto; }
+#generate-link + .editor-link { margin-top: 0.75rem; }

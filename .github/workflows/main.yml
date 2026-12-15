@@ -22,6 +22,15 @@ jobs:
     - name: Minify Tailwind CSS
       run: npx tailwindcss -o ./output.css --minify
 
+    # The repo is public: credentials reach the server only through this generated file.
+    - name: Write Ribalta AI credentials
+      env:
+        ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        RIBALTA_AI_PASSPHRASE: ${{ secrets.RIBALTA_AI_PASSPHRASE }}
+      run: |
+        php -r 'file_put_contents("static/games/ribalta/api/secrets.php", "<?php\nreturn " . var_export(array("anthropic_key" => (string)getenv("ANTHROPIC_API_KEY"), "passphrase" => (string)getenv("RIBALTA_AI_PASSPHRASE")), true) . ";\n");'
+        php -l static/games/ribalta/api/generate.php
+
     - name: 📂 Sync files
       uses: SamKirkland/FTP-Deploy-Action@v4.3.5
       with:

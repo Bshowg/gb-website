@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ribalta — Genera con AI</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="container">
+
+    <section>
+      <div class="top-bar">
+        <a class="back-btn" id="back-link" href="./index.html">← Torna a Ribalta</a>
+      </div>
+      <h1>Genera con AI</h1>
+      <p class="hint">Claude scrive un copione di Lettura, da 1 a 3 scene, e lo salva nella cartella «AI», pronto da recitare o da modificare.</p>
+
+      <form id="generate-form">
+        <fieldset id="generate-fields">
+          <div class="editor-section">
+            <h2>Il copione</h2>
+            <div class="form-row">
+              <label for="g-description">Descrizione</label>
+              <textarea id="g-description" rows="5" maxlength="4000" required placeholder="Una situazione, un fatto storico, l’episodio di un libro… Racconta anche il tono e, se lo sai già, come finisce."></textarea>
+            </div>
+            <div class="form-row">
+              <label for="g-count">Numero di personaggi</label>
+              <select id="g-count"></select>
+            </div>
+          </div>
+
+          <div class="editor-section">
+            <h2>Personaggi</h2>
+            <p class="hint">Facoltativi: quelli che lasci vuoti li inventa Claude.</p>
+            <div id="g-characters"></div>
+          </div>
+
+          <div class="editor-section">
+            <div class="form-row">
+              <label for="g-passphrase">Parola d’ordine <span class="hint">ogni copione generato ha un costo</span></label>
+              <input id="g-passphrase" type="password" autocomplete="off" required>
+            </div>
+          </div>
+
+          <button class="advance-btn" id="generate-submit" type="submit">Genera</button>
+        </fieldset>
+      </form>
+      <p class="generate-status hidden" id="generate-status" role="status"></p>
+
+      <div class="generate-result hidden" id="generate-result">
+        <h2>Il copione è pronto!</h2>
+        <div class="editor-actions">
+          <a class="button" id="result-play">Gioca</a>
+          <a class="button secondary" id="result-edit">Modifica</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="./genera.js"></script>
+</body>
+</html>

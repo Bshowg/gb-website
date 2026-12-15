@@ -151,6 +151,7 @@ function renderCatalog() {
   document.querySelector('#view-scripts .hero').classList.toggle('hidden', inFolder);
   document.getElementById('scripts-top-bar').classList.toggle('hidden', !inFolder);
   document.getElementById('editor-link').classList.toggle('hidden', inFolder);
+  document.getElementById('generate-link').classList.toggle('hidden', inFolder);
 
   const rows = state.catalog;
   const roots = rows.filter(r => r.parent_id === null);
@@ -1275,4 +1276,11 @@ document.getElementById('restart-btn').addEventListener('click', () => {
   if (state.room && state.room.role === 'host') hostStart();
 });
 
-resumeRoomIfAny();
+// index.html?script=N opens that script's character picker (link from genera.html).
+// A room being resumed takes precedence.
+resumeRoomIfAny().then(() => {
+  const linked = new URLSearchParams(location.search).get('script');
+  if (!linked) return;
+  history.replaceState(history.state, '', location.pathname);
+  if (!state.room) loadScript(linked);
+});

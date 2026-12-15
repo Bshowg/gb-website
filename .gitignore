@@ -5,3 +5,6 @@ package.json
 
 # Ribalta: transient working JSONs produced by the authoring skills
 static/games/ribalta/db/staging/
+
+# Ribalta: API key and passphrase, written at deploy time from GitHub secrets
+static/games/ribalta/api/secrets.php
