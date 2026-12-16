@@ -1017,3 +1017,39 @@ a.button.secondary:hover { background: var(--gold); color: var(--on-gold); }
 a.button.generate-link { display: block; padding: 0.8rem; font-size: 1rem; }
 #editor-list .editor-actions a.button { flex: 1 1 auto; }
 #generate-link + .editor-link { margin-top: 0.75rem; }
+
+/* ---------- AI generation: end-of-work notice (ai-jobs.js) ---------- */
+#ai-notices {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 2rem), 608px);
+  z-index: 90;
+  display: grid;
+  gap: 0.5rem;
+}
+body:has(#view-scripts.hidden, #editor-list.hidden) #ai-notices { display: none; }
+.ai-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2.75rem 0.75rem 1rem;
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.ai-notice p { flex: 1 1 14rem; margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.ai-notice-close {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: transparent;
+  color: var(--muted);
+}
+.ai-notice-close:hover { color: var(--text); }

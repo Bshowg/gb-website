@@ -16,6 +16,8 @@
       <h1>Genera con AI</h1>
       <p class="hint">Claude scrive un copione di Lettura, da 1 a 3 scene, e lo salva nella cartella «AI», pronto da recitare o da modificare.</p>
 
+      <p class="generate-status hidden" id="ai-pending" role="status">Hai già un copione in scrittura: ti avviso qui quando è pronto. Se vuoi, intanto puoi chiederne un altro.</p>
+
       <form id="generate-form">
         <fieldset id="generate-fields">
           <div class="editor-section">
@@ -59,6 +61,7 @@
 
   </div>
 
+  <script src="./ai-jobs.js"></script>
   <script src="./genera.js"></script>
 </body>
 </html>

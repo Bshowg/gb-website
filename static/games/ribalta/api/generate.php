@@ -4,7 +4,7 @@
  *
  *   POST generate.php          body {job, passphrase, description, num_characters, characters?}
  *                              -> {id} or {error}
- *   GET  generate.php?job=XXX  -> {status: running|done|error, id, error}
+ *   GET  generate.php?job=XXX  -> {status: running|done|error, id, title, error}
  *
  * A generation takes minutes, so the POST keeps the connection alive by sending
  * spaces (valid JSON whitespace) before the final object. The script is saved
@@ -28,6 +28,7 @@ const MAX_TOKENS     = 32000;
 const COLLECTION     = 'AI';
 const AUTHOR         = 'Claude';
 const DAILY_LIMIT    = 20;   // generations per 24h, across all users
+const MAX_RUNNING    = 3;    // at the same time: each one keeps a PHP process busy for minutes
 const MIN_CHARACTERS = 2;
 const MAX_CHARACTERS = 8;
 const MAX_SCENES     = 3;
@@ -317,13 +318,17 @@ try {
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
   $job = isset($_GET['job']) ? $_GET['job'] : '';
   if (!isJobId($job)) fail(400, 'Parametro job non valido');
-  $stmt = $pdo->prepare('SELECT status, script_id, error FROM ai_generations WHERE job = ?');
+  $stmt = $pdo->prepare(
+    'SELECT g.status, g.script_id, g.error, s.title
+     FROM ai_generations g LEFT JOIN scripts s ON s.id = g.script_id
+     WHERE g.job = ?');
   $stmt->execute(array($job));
   $row = $stmt->fetch();
   if (!$row) fail(404, 'Generazione non trovata');
   echo json_encode(array(
     'status' => $row['status'],
     'id'     => $row['script_id'] === null ? null : (int)$row['script_id'],
+    'title'  => $row['title'],
     'error'  => $row['error'],
   ), JSON_UNESCAPED_UNICODE);
   exit;
@@ -376,6 +381,13 @@ if (count(array_unique(array_map('mb_strtolower', $givenNames))) !== count($give
 
 $today = (int)$pdo->query('SELECT COUNT(*) FROM ai_generations WHERE created_at > NOW() - INTERVAL 1 DAY')->fetchColumn();
 if ($today >= DAILY_LIMIT) fail(429, 'Limite giornaliero di copioni AI raggiunto: riprova domani.');
+
+// A job still "running" after 20 minutes was cut off by the server: it doesn't count.
+$running = (int)$pdo->query("SELECT COUNT(*) FROM ai_generations
+  WHERE status = 'running' AND created_at > NOW() - INTERVAL 20 MINUTE")->fetchColumn();
+if ($running >= MAX_RUNNING) {
+  fail(429, 'Ci sono già ' . MAX_RUNNING . ' copioni in scrittura: riprova fra qualche minuto.');
+}
 
 try {
   $pdo->prepare('INSERT INTO ai_generations (job) VALUES (?)')->execute(array($job));

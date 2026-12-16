@@ -98,26 +98,32 @@ async function onGenerate(e) {
   const tick = () => {
     const s = Math.floor((Date.now() - start) / 1000);
     const time = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    setGenerateStatus(`Claude sta scrivendo… ${time}. Di solito servono alcuni minuti. Puoi anche uscire: troverai il copione nella cartella «AI».`);
+    setGenerateStatus(`Claude sta scrivendo… ${time}. Di solito servono alcuni minuti. Puoi anche tornare alla home: ti avviso quando è pronto.`);
   };
+  AiJobs.add(body.job); // if this page is left, the other pages announce the result
   tick();
   const timer = setInterval(tick, 1000);
   try {
     const id = await requestGeneration(body);
     localStorage.setItem(PASSPHRASE_KEY, passphrase);
     setGenerateStatus('');
-    showResult(id);
+    showResult(id, body.job);
   } catch (err) {
     setGenerateStatus(err.message, true);
+    AiJobs.remove(body.job);
   } finally {
     clearInterval(timer);
     document.getElementById('generate-fields').disabled = false;
   }
 }
 
-function showResult(id) {
-  document.getElementById('result-play').href = `./index.html?script=${id}`;
-  document.getElementById('result-edit').href = `./editor.html?script=${id}`;
+function showResult(id, job) {
+  const play = document.getElementById('result-play');
+  const edit = document.getElementById('result-edit');
+  play.href = `./index.html?script=${id}`;
+  edit.href = `./editor.html?script=${id}`;
+  // Until the script is opened, the other pages can still announce it.
+  play.onclick = edit.onclick = () => AiJobs.remove(job);
   const el = document.getElementById('generate-result');
   el.classList.remove('hidden');
   el.scrollIntoView({ block: 'center', behavior: 'smooth' });
