@@ -700,7 +700,7 @@ function render() {
   const headerEl = document.getElementById('beat-header');
   const lineEl = document.getElementById('beat-line');
   const contextEl = document.getElementById('beat-context');
-  const upNext = document.getElementById('up-next');
+  const chip = document.getElementById('turn-chip');
 
   if (state.beatIdx === 0) {
     document.getElementById('scene-title').textContent = scene.title;
@@ -724,7 +724,7 @@ function render() {
     banner.classList.add('hidden');
   }
 
-  card.classList.remove('mine', 'stage-direction', 'improv');
+  card.classList.remove('mine', 'next-mine', 'stage-direction', 'improv');
   if (improv) card.classList.add('improv');
 
   const fabs = document.getElementById('improv-fabs');
@@ -757,8 +757,18 @@ function render() {
     }
   }
 
-  const nb = nextBeat();
-  upNext.classList.toggle('hidden', !(nb && isUserSpeaker(nb.beat)));
+  // Turn indicator: far ("Tu fra N") → next (pulsing card) → now (filled card).
+  const dist = beatsUntilUser();
+  chip.classList.toggle('hidden', dist === null);
+  chip.classList.toggle('far', dist !== null && dist > 1);
+  if (dist === 0) {
+    chip.textContent = 'Tocca a te';
+  } else if (dist === 1) {
+    chip.textContent = 'Tocca a te alla prossima';
+    card.classList.add('next-mine');
+  } else if (dist !== null) {
+    chip.textContent = `Tu fra ${dist}`;
+  }
 
   const atStart = state.sceneIdx === 0 && state.beatIdx === 0;
   document.getElementById('back-btn-beat').disabled = atStart;
@@ -805,6 +815,20 @@ function skipToNextUserBeat() {
     }
     s++; b = 0;
   }
+}
+
+// Beats until the user's next line: 0 = the current beat is theirs, null = none left.
+function beatsUntilUser() {
+  let s = state.sceneIdx, b = state.beatIdx, n = 0;
+  while (s < state.script.scenes.length) {
+    const scene = state.script.scenes[s];
+    while (b < scene.beats.length) {
+      if (isUserSpeaker(scene.beats[b])) return n;
+      b++; n++;
+    }
+    s++; b = 0;
+  }
+  return null;
 }
 
 function hasNextUserBeat() {
