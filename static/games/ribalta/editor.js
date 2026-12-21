@@ -295,6 +295,61 @@ function scriptToForm(script, meta) {
   if (scenesEl.children.length === 0) appendSceneCard();
   renumberScenes();
   syncModeUI();
+  renderStats();
+}
+
+// ---------- Sidebar stats (desktop only, hidden by CSS on small screens) ----------
+
+function renderStats() {
+  const el = document.getElementById('play-stats');
+  if (!el) return;
+  const script = formToScript();
+  const counts = new Map(script.characters.map(c => [c.name, 0]));
+  let total = 0, directions = 0;
+  script.scenes.forEach(scene => scene.beats.forEach(beat => {
+    total++;
+    if (beat.type === 'stage_direction') { directions++; return; }
+    // A shared beat counts once for each of its speakers.
+    asNamesArray(beat.speaker).forEach(n => counts.set(n, (counts.get(n) || 0) + 1));
+  }));
+  const max = Math.max(1, ...counts.values());
+
+  const mk = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const row = (label, value) => {
+    const r = mk('div', 'stat-row');
+    r.append(mk('span', 'stat-label', label), mk('span', 'stat-value', value));
+    return r;
+  };
+
+  el.innerHTML = '';
+  el.append(
+    mk('div', 'stat-title', 'Copione'),
+    row('Scene', script.scenes.length),
+    row('Beat totali', total),
+    row('Battute', total - directions),
+    row('Indicazioni', directions),
+  );
+  if (counts.size) el.append(mk('div', 'stat-title', 'Beat per personaggio'));
+  counts.forEach((n, name) => {
+    const r = row(name, n);
+    r.title = name;
+    const bar = mk('div', 'stat-bar');
+    const fill = mk('div', 'stat-bar-fill');
+    fill.style.width = `${(n / max) * 100}%`;
+    bar.append(fill);
+    el.append(r, bar);
+  });
+}
+
+let statsTimer = null;
+function scheduleStats() {
+  clearTimeout(statsTimer);
+  statsTimer = setTimeout(renderStats, 150);
 }
 
 function formToScript() {
@@ -738,6 +793,11 @@ document.getElementById('add-scene-btn').addEventListener('click', () => {
   renumberScenes();
 });
 document.getElementById('f-mode').addEventListener('change', syncModeUI);
+// Any edit can change the numbers (typing a name, adding/removing/retyping a
+// beat, committing a speaker chip on blur): recount, debounced.
+['input', 'change', 'click', 'focusout'].forEach(evt => {
+  views.form.addEventListener(evt, scheduleStats);
+});
 
 // ---------- "How" guide ----------
 

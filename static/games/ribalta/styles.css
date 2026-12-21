@@ -843,6 +843,59 @@ button {
     z-index: 50;
   }
   #editor-form > #form-actions button { width: 100%; text-align: center; }
+  #editor-form > #form-actions {
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    flex-wrap: nowrap;
+  }
+  #form-actions .play-stats { display: block; }
+}
+
+/* ---------- Editor: script numbers in the desktop action panel ---------- */
+.play-stats {
+  display: none;
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.play-stats .stat-title {
+  margin: 0.6rem 0 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.play-stats .stat-title:first-child { margin-top: 0; }
+.play-stats .stat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.12rem 0;
+}
+.play-stats .stat-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.play-stats .stat-value {
+  flex: 0 0 auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.play-stats .stat-bar {
+  height: 3px;
+  margin-bottom: 0.3rem;
+  border-radius: 2px;
+  background: var(--border);
+}
+.play-stats .stat-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--gold);
 }
 
 /* ---------- Editor: on small screens keep only Salva / Prova / Consigli
